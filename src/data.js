@@ -9,7 +9,16 @@ export const starterColumns = [
     { id: 'c5', title: 'Connect local storage', description: 'Keep board data after the page is refreshed.', label: 'Development', dueDate: '2026-12-19', assignee: 'R', checklist: [], comments: [] }
   ]},
   { id: 'done', title: 'Done', color: '#59a88d', limit: 8, cards: [
-    { id: 'c6', title: 'Choose project idea', description: 'Selected a Kanban board for the semester project.', label: 'Planning', dueDate: '2026-12-12', assignee: 'M', checklist: [], comments: [] }
+    { id: 'c6', title: 'Choose project idea', description: 'Selected a Kanban board to track project tasks.', label: 'Planning', dueDate: '2026-12-12', assignee: 'M', checklist: [], comments: [] }
   ]}
 ];
+
 export const makeId = () => `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+
+export function createEmptyBoard() {
+  return [
+    { id: `todo-${makeId()}`, title: 'To do', color: '#8b9bb4', limit: 6, cards: [] },
+    { id: `progress-${makeId()}`, title: 'In progress', color: '#e8a44d', limit: 4, cards: [] },
+    { id: `done-${makeId()}`, title: 'Done', color: '#59a88d', limit: 8, cards: [] },
+  ];
+}
