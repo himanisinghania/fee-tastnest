@@ -48,9 +48,6 @@ html, body {
   display: flex;
 }
 
-/* =========================================
-   CUSTOM SCROLLBAR STYLING
-========================================== */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -77,9 +74,6 @@ html, body {
   background: #475569;
 }
 
-/* =========================================
-   APP LAYOUT & CONTAINER
-========================================== */
 .app-container {
   display: flex;
   height: 100vh;
@@ -88,9 +82,6 @@ html, body {
   background: #f1f5f9;
 }
 
-/* =========================================
-   VS CODE STYLE EXPLORER SIDEBAR
-========================================== */
 .vscode-sidebar {
   width: 260px;
   min-width: 260px;
@@ -271,9 +262,6 @@ html, body {
   text-transform: uppercase;
 }
 
-/* =========================================
-   MAIN WORKSPACE & HEADER BAR
-========================================== */
 .workspace {
   flex: 1;
   display: flex;
@@ -418,9 +406,6 @@ html, body {
   transform: translateY(-1px);
 }
 
-/* =========================================
-   KANBAN BOARD CANVAS & COLUMNS
-========================================== */
 .board-canvas {
   display: flex;
   flex: 1;
@@ -521,9 +506,6 @@ html, body {
   outline: 2px dashed var(--color-blue);
 }
 
-/* =========================================
-   KANBAN CARD STYLING & TAG CHIPS
-========================================== */
 .card {
   background: #ffffff;
   border: 2px solid #94a3b8;
@@ -684,7 +666,6 @@ html, body {
   border-color: var(--color-blue);
 }
 
-/* ADD LIST ZONE */
 .add-list-zone {
   width: 305px;
   min-width: 305px;
@@ -722,9 +703,6 @@ html, body {
   font-weight: 800;
 }
 
-/* =========================================
-   MODAL OVERLAYS & ANIMATIONS
-========================================== */
 @keyframes modalPopIn {
   from {
     opacity: 0;
@@ -856,7 +834,6 @@ html, body {
   transform: translateY(-1px);
 }
 
-/* COMMENTS SECTION */
 .comments-section {
   margin-top: 18px;
   display: flex;
@@ -884,9 +861,6 @@ html, body {
   line-height: 1.4;
 }
 
-/* =========================================
-   AUTHENTICATION SCREENS (LOGIN & REGISTER)
-========================================== */
 .auth-page-container {
   min-height: 100vh;
   width: 100vw;

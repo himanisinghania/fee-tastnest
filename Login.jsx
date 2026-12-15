@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import './login.css';
 
-// ==========================================
-// REGISTRATION COMPONENT
-// ==========================================
 export const Register = ({ onRegister, navigateToLogin }) => {
   const [formData, setFormData] = useState({ name: '', surname: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
@@ -23,7 +20,7 @@ export const Register = ({ onRegister, navigateToLogin }) => {
         <h2>Create an Account</h2>
         <p>Set up your workspace to get started.</p>
         {error && <div className="error-message">{error}</div>}
-        
+
         <form onSubmit={handleSubmit} className="auth-form stack-form">
           <div className="input-group">
             <label>Name</label>
@@ -53,9 +50,6 @@ export const Register = ({ onRegister, navigateToLogin }) => {
   );
 };
 
-// ==========================================
-// LOGIN COMPONENT
-// ==========================================
 export const Login = ({ registeredUser, onLogin, navigateToRegister }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -81,7 +75,7 @@ export const Login = ({ registeredUser, onLogin, navigateToRegister }) => {
           <h2>Sign In</h2>
           <p>Welcome back. Please sign in to your workspace.</p>
           {error && <div className="error-message">{error}</div>}
-          
+
           <form onSubmit={handleSubmit} className="auth-form stack-form">
             <div className="input-group">
               <label>Email Address</label>

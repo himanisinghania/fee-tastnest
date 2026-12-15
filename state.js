@@ -4,7 +4,6 @@ const SIDEBAR_KEY = 'boardly-v7-sidebar';
 const BOARDS_KEY = 'boardly-v7-boards';
 const USER_KEY = 'boardly-v7-user';
 
-// Load stored state or use initial defaults
 function loadInitialState() {
   let sidebar = null;
   let boards = null;
@@ -26,22 +25,21 @@ function loadInitialState() {
   const initialSidebar = sidebar || initialSidebarStructure;
   const initialBoards = boards || initialBoardsData;
 
-  // Find first active file
   let firstFileId = null;
   if (initialSidebar.length > 0 && initialSidebar[0].files.length > 0) {
     firstFileId = initialSidebar[0].files[0].id;
   }
 
   return {
-    view: 'website', // 'website' | 'login' | 'register'
+    view: 'website',
     isLoggedIn: false,
     registeredUser: user || null,
     sidebarStructure: initialSidebar,
     expandedFolders: { 'folder-1': true, 'folder-2': true },
     activeFileId: firstFileId,
     boards: initialBoards,
-    activeModal: null, // { type, data }
-    inlineAction: null, // { type: 'file'|'folder', targetFolderId }
+    activeModal: null,
+    inlineAction: null,
     inlineValue: ''
   };
 }
@@ -86,13 +84,11 @@ class StateStore {
     this.listeners.forEach(l => l(this.state));
   }
 
-  // --- HELPER ACTION METHODS ---
-
   setActiveFile(fileId) {
     this.setState(s => {
       const nextBoards = { ...s.boards };
       if (!nextBoards[fileId]) {
-        // Find filename
+
         let fileName = 'New File';
         for (const folder of s.sidebarStructure) {
           const found = folder.files.find(f => f.id === fileId);
@@ -126,7 +122,6 @@ class StateStore {
     }));
   }
 
-  // Add card to column
   addCard(colId, text) {
     const { activeFileId, boards } = this.state;
     if (!activeFileId || !text.trim()) return;
@@ -159,7 +154,6 @@ class StateStore {
     });
   }
 
-  // Move card between columns or reorder
   moveTask(taskId, targetColId, newIndex) {
     const { activeFileId, boards } = this.state;
     if (!activeFileId) return;
@@ -167,7 +161,6 @@ class StateStore {
     const board = boards[activeFileId];
     if (!board) return;
 
-    // Find source column
     let sourceColId = null;
     for (const [cId, col] of Object.entries(board.columns)) {
       if (col.taskIds.includes(taskId)) {
@@ -181,7 +174,6 @@ class StateStore {
     const sourceCol = board.columns[sourceColId];
     const targetCol = board.columns[targetColId];
 
-    // Remove from source
     const newSourceTaskIds = sourceCol.taskIds.filter(id => id !== taskId);
 
     let newTargetTaskIds;
@@ -207,7 +199,6 @@ class StateStore {
     });
   }
 
-  // Add List
   addList(title) {
     const { activeFileId, boards } = this.state;
     if (!activeFileId || !title.trim()) return;
@@ -229,7 +220,6 @@ class StateStore {
     });
   }
 
-  // Rename List
   renameList(colId, newTitle) {
     const { activeFileId, boards } = this.state;
     if (!activeFileId || !newTitle.trim()) return;
@@ -251,7 +241,6 @@ class StateStore {
     });
   }
 
-  // Delete List
   deleteList(colId) {
     const { activeFileId, boards } = this.state;
     if (!activeFileId) return;
@@ -272,7 +261,6 @@ class StateStore {
     });
   }
 
-  // Update Task content, detail & comments
   updateTask(taskId, newContent, description, newComment) {
     const { activeFileId, boards, registeredUser } = this.state;
     if (!activeFileId) return;
@@ -308,7 +296,6 @@ class StateStore {
     });
   }
 
-  // Delete Task Card
   deleteTask(taskId) {
     const { activeFileId, boards } = this.state;
     if (!activeFileId) return;
@@ -338,7 +325,6 @@ class StateStore {
     });
   }
 
-  // Add File to Explorer
   addFile(folderId, fileName) {
     if (!fileName.trim()) return;
     const fileId = 'file-' + Date.now();
@@ -377,7 +363,6 @@ class StateStore {
     });
   }
 
-  // Add Folder to Explorer
   addFolder(folderName) {
     if (!folderName.trim()) return;
     const folderId = 'folder-' + Date.now();
@@ -391,7 +376,6 @@ class StateStore {
     }));
   }
 
-  // Delete File
   deleteFile(folderId, fileId) {
     this.setState(s => {
       const nextSidebar = s.sidebarStructure.map(folder => {
@@ -424,7 +408,6 @@ class StateStore {
     });
   }
 
-  // Delete Folder
   deleteFolder(folderId) {
     this.setState(s => {
       const folderToDelete = s.sidebarStructure.find(f => f.id === folderId);

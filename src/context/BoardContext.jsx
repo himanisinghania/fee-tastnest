@@ -1,150 +1,155 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { createEmptyBoard, makeId, starterColumns } from '../data';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createEmptyBoard, makeId, starterColumns } from '../data'
 
-const WORKSPACES_KEY = 'tasknest-workspaces';
-const LEGACY_SPACES_KEY = 'tasknest-spaces';
-const LEGACY_COLUMNS_KEY = 'tasknest-columns';
-const ACTIVITY_KEY = 'tasknest-activity';
+const WORKSPACES_KEY = 'tasknest-workspaces'
+const LEGACY_SPACES_KEY = 'tasknest-spaces'
+const LEGACY_COLUMNS_KEY = 'tasknest-columns'
+const ACTIVITY_KEY = 'tasknest-activity'
 
-const BoardContext = createContext(null);
+const BoardContext = createContext(null)
 
 function loadStored(key, fallback) {
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    let raw = localStorage.getItem(key)
+    return raw ? JSON.parse(raw) : fallback
   } catch {
-    return fallback;
+    return fallback
   }
 }
 
 function loadInitialWorkspaces() {
-  const saved = loadStored(WORKSPACES_KEY, null);
+  let saved = loadStored(WORKSPACES_KEY, null)
   if (saved && Array.isArray(saved.spaces) && saved.spaces.length > 0) {
-    return saved;
+    return saved
   }
 
-  // Preserve Main Workspace board from previous storage if available
-  const prevSpaces = loadStored(LEGACY_SPACES_KEY, null);
-  const legacyCols = loadStored(LEGACY_COLUMNS_KEY, null);
-  const mainCols =
+  let prevSpaces = loadStored(LEGACY_SPACES_KEY, null)
+  let legacyCols = loadStored(LEGACY_COLUMNS_KEY, null)
+  let mainCols =
     prevSpaces?.boards?.['file-main'] ||
-    (Array.isArray(legacyCols) && legacyCols.length > 0 ? legacyCols : starterColumns);
+    (Array.isArray(legacyCols) && legacyCols.length > 0 ? legacyCols : starterColumns)
 
   return {
     spaces: [{ id: 'space-main', name: 'Main Workspace' }],
     activeSpaceId: 'space-main',
     boards: { 'space-main': mainCols },
-  };
+  }
 }
 
 function formatNow() {
-  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
-export function BoardProvider({ children }) {
-  const [state, setState] = useState(loadInitialWorkspaces);
+const BoardProvider = ({ children }) => {
+  const [state, setState] = useState(loadInitialWorkspaces)
   const [activity, setActivity] = useState(() =>
     loadStored(ACTIVITY_KEY, [
       { id: 'act-1', text: 'Initialized Project Hub board', time: 'Just now' },
     ])
-  );
-  const [toast, setToast] = useState('');
+  )
+  const [toast, setToast] = useState('')
 
   useEffect(() => {
-    localStorage.setItem(WORKSPACES_KEY, JSON.stringify(state));
-  }, [state]);
+    localStorage.setItem(WORKSPACES_KEY, JSON.stringify(state))
+  }, [state])
 
   useEffect(() => {
-    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity));
-  }, [activity]);
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity))
+  }, [activity])
 
   useEffect(() => {
-    if (!toast) return undefined;
-    const timer = setTimeout(() => setToast(''), 2600);
-    return () => clearTimeout(timer);
-  }, [toast]);
+    if (!toast) return undefined
+    let timer = setTimeout(() => setToast(''), 2600)
+    return () => clearTimeout(timer)
+  }, [toast])
 
-  const showToast = (message) => setToast(message);
+  function showToast(message) {
+    setToast(message)
+  }
 
-  const logActivity = (text) => {
-    setActivity((prev) => [{ id: makeId(), text, time: formatNow() }, ...prev].slice(0, 40));
-  };
+  function logActivity(text) {
+    setActivity((prev) => [{ id: makeId(), text, time: formatNow() }, ...prev].slice(0, 40))
+  }
 
-  const { spaces, activeSpaceId, boards } = state;
+  let { spaces, activeSpaceId, boards } = state
 
-  const activeSpace = useMemo(
+  let activeSpace = useMemo(
     () => spaces.find((s) => s.id === activeSpaceId) || spaces[0] || null,
     [spaces, activeSpaceId]
-  );
+  )
 
-  const currentSpaceId = activeSpace?.id || activeSpaceId;
-  const columns = boards[currentSpaceId] || [];
+  let currentSpaceId = activeSpace?.id || activeSpaceId
+  let columns = boards[currentSpaceId] || []
 
-  const commitColumns = (updater, activityText) => {
+  function commitColumns(updater, activityText) {
     setState((prev) => {
-      const targetId = prev.activeSpaceId;
-      const currentCols = prev.boards[targetId] || [];
-      const nextCols = typeof updater === 'function' ? updater(currentCols) : updater;
+      let targetId = prev.activeSpaceId
+      let currentCols = prev.boards[targetId] || []
+      let nextCols = typeof updater === 'function' ? updater(currentCols) : updater
       return {
         ...prev,
         boards: {
           ...prev.boards,
           [targetId]: nextCols,
         },
-      };
-    });
-    if (activityText) logActivity(activityText);
-  };
+      }
+    })
+    if (activityText) {
+      logActivity(activityText)
+    }
+  }
 
-  const selectSpace = (spaceId) => {
+  function selectSpace(spaceId) {
     setState((prev) => {
-      const nextBoards = prev.boards[spaceId]
+      let nextBoards = prev.boards[spaceId]
         ? prev.boards
-        : { ...prev.boards, [spaceId]: createEmptyBoard() };
-      return { ...prev, activeSpaceId: spaceId, boards: nextBoards };
-    });
-  };
+        : { ...prev.boards, [spaceId]: createEmptyBoard() }
+      return { ...prev, activeSpaceId: spaceId, boards: nextBoards }
+    })
+  }
 
-  const addSpace = (name) => {
-    const clean = name.trim();
-    if (!clean) return null;
-    const spaceId = `space-${makeId()}`;
+  function addSpace(name) {
+    let clean = name.trim()
+    if (!clean) return null
+    let spaceId = `space-${makeId()}`
     setState((prev) => ({
       ...prev,
       spaces: [...prev.spaces, { id: spaceId, name: clean }],
       activeSpaceId: spaceId,
       boards: { ...prev.boards, [spaceId]: createEmptyBoard() },
-    }));
-    logActivity(`Created workspace "${clean}"`);
-    showToast(`Workspace "${clean}" added`);
-    return spaceId;
-  };
+    }))
+    logActivity(`Created workspace "${clean}"`)
+    showToast(`Workspace "${clean}" added`)
+    return spaceId
+  }
 
-  const deleteSpace = (spaceId) => {
+  function deleteSpace(spaceId) {
     if (spaces.length <= 1) {
-      showToast('Keep at least one workspace');
-      return;
+      showToast('Keep at least one workspace')
+      return
     }
-    const target = spaces.find((s) => s.id === spaceId);
+    let target = spaces.find((s) => s.id === spaceId)
     setState((prev) => {
-      const remaining = prev.spaces.filter((s) => s.id !== spaceId);
-      const nextBoards = { ...prev.boards };
-      delete nextBoards[spaceId];
-      const nextActive =
-        prev.activeSpaceId === spaceId ? remaining[0]?.id || prev.activeSpaceId : prev.activeSpaceId;
+      let remaining = prev.spaces.filter((s) => s.id !== spaceId)
+      let nextBoards = { ...prev.boards }
+      delete nextBoards[spaceId]
+      let nextActive =
+        prev.activeSpaceId === spaceId ? remaining[0]?.id || prev.activeSpaceId : prev.activeSpaceId
       return {
         ...prev,
         spaces: remaining,
         activeSpaceId: nextActive,
         boards: nextBoards,
-      };
-    });
-    if (target) logActivity(`Deleted workspace "${target.name}"`);
-    showToast('Workspace removed');
-  };
+      }
+    })
+    if (target) {
+      logActivity(`Deleted workspace "${target.name}"`)
+    }
+    showToast('Workspace removed')
+  }
 
-  const addCard = (columnId, cardInput) => {
-    const card = {
+  function addCard(columnId, cardInput) {
+    let card = {
       id: makeId(),
       title: cardInput.title.trim(),
       description: cardInput.description?.trim() || '',
@@ -153,18 +158,18 @@ export function BoardProvider({ children }) {
       assignee: cardInput.assignee || 'A',
       checklist: cardInput.checklist || [],
       comments: cardInput.comments || [],
-    };
+    }
     commitColumns(
       (prev) =>
         prev.map((col) =>
           col.id === columnId ? { ...col, cards: [...col.cards, card] } : col
         ),
       `Added task "${card.title}"`
-    );
-    showToast('Task added');
-  };
+    )
+    showToast('Task added')
+  }
 
-  const updateCard = (fromColId, toColId, updatedCard) => {
+  function updateCard(fromColId, toColId, updatedCard) {
     commitColumns((prev) => {
       if (fromColId === toColId) {
         return prev.map((col) =>
@@ -174,24 +179,25 @@ export function BoardProvider({ children }) {
                 cards: col.cards.map((c) => (c.id === updatedCard.id ? updatedCard : c)),
               }
             : col
-        );
+        )
+      } else {
+        return prev.map((col) => {
+          if (col.id === fromColId) {
+            return { ...col, cards: col.cards.filter((c) => c.id !== updatedCard.id) }
+          }
+          if (col.id === toColId) {
+            return { ...col, cards: [...col.cards, updatedCard] }
+          }
+          return col
+        })
       }
-      return prev.map((col) => {
-        if (col.id === fromColId) {
-          return { ...col, cards: col.cards.filter((c) => c.id !== updatedCard.id) };
-        }
-        if (col.id === toColId) {
-          return { ...col, cards: [...col.cards, updatedCard] };
-        }
-        return col;
-      });
-    }, `Updated "${updatedCard.title}"`);
-    showToast('Task saved');
-  };
+    }, `Updated "${updatedCard.title}"`)
+    showToast('Task saved')
+  }
 
-  const deleteCard = (columnId, cardId) => {
-    const targetCol = columns.find((c) => c.id === columnId);
-    const targetCard = targetCol?.cards.find((c) => c.id === cardId);
+  function deleteCard(columnId, cardId) {
+    let targetCol = columns.find((c) => c.id === columnId)
+    let targetCard = targetCol?.cards.find((c) => c.id === cardId)
     commitColumns(
       (prev) =>
         prev.map((col) =>
@@ -200,83 +206,83 @@ export function BoardProvider({ children }) {
             : col
         ),
       targetCard ? `Deleted task "${targetCard.title}"` : 'Deleted task'
-    );
-    showToast('Task deleted');
-  };
+    )
+    showToast('Task deleted')
+  }
 
-  const moveCard = (cardId, fromColId, toColId, targetIndex = null) => {
-    if (!cardId || !fromColId || !toColId) return;
-    let movedTitle = '';
-    let destTitle = '';
+  function moveCard(cardId, fromColId, toColId, targetIndex = null) {
+    if (!cardId || !fromColId || !toColId) return
+    let movedTitle = ''
+    let destTitle = ''
 
     commitColumns((prev) => {
-      const sourceCol = prev.find((c) => c.id === fromColId);
-      const destCol = prev.find((c) => c.id === toColId);
-      const card = sourceCol?.cards.find((c) => c.id === cardId);
-      if (!sourceCol || !destCol || !card) return prev;
+      let sourceCol = prev.find((c) => c.id === fromColId)
+      let destCol = prev.find((c) => c.id === toColId)
+      let card = sourceCol?.cards.find((c) => c.id === cardId)
+      if (!sourceCol || !destCol || !card) return prev
 
-      movedTitle = card.title;
-      destTitle = destCol.title;
+      movedTitle = card.title
+      destTitle = destCol.title
 
       if (fromColId === toColId) {
-        const filtered = sourceCol.cards.filter((c) => c.id !== cardId);
-        const insertAt =
+        let filtered = sourceCol.cards.filter((c) => c.id !== cardId)
+        let insertAt =
           targetIndex === null
             ? filtered.length
-            : Math.max(0, Math.min(targetIndex, filtered.length));
-        filtered.splice(insertAt, 0, card);
-        return prev.map((col) => (col.id === fromColId ? { ...col, cards: filtered } : col));
+            : Math.max(0, Math.min(targetIndex, filtered.length))
+        filtered.splice(insertAt, 0, card)
+        return prev.map((col) => (col.id === fromColId ? { ...col, cards: filtered } : col))
+      } else {
+        return prev.map((col) => {
+          if (col.id === fromColId) {
+            return { ...col, cards: col.cards.filter((c) => c.id !== cardId) }
+          }
+          if (col.id === toColId) {
+            let nextCards = [...col.cards]
+            let insertAt =
+              targetIndex === null
+                ? nextCards.length
+                : Math.max(0, Math.min(targetIndex, nextCards.length))
+            nextCards.splice(insertAt, 0, card)
+            return { ...col, cards: nextCards }
+          }
+          return col
+        })
       }
-
-      return prev.map((col) => {
-        if (col.id === fromColId) {
-          return { ...col, cards: col.cards.filter((c) => c.id !== cardId) };
-        }
-        if (col.id === toColId) {
-          const nextCards = [...col.cards];
-          const insertAt =
-            targetIndex === null
-              ? nextCards.length
-              : Math.max(0, Math.min(targetIndex, nextCards.length));
-          nextCards.splice(insertAt, 0, card);
-          return { ...col, cards: nextCards };
-        }
-        return col;
-      });
-    }, null);
+    }, null)
 
     if (movedTitle && fromColId !== toColId) {
-      logActivity(`Moved "${movedTitle}" to ${destTitle}`);
+      logActivity(`Moved "${movedTitle}" to ${destTitle}`)
     }
-  };
+  }
 
-  const addColumn = (title, color = '#756bdf') => {
-    const clean = title.trim();
-    if (!clean) return;
+  function addColumn(title, color = '#756bdf') {
+    let clean = title.trim()
+    if (!clean) return
     commitColumns(
       (prev) => [...prev, { id: makeId(), title: clean, color, limit: 6, cards: [] }],
       `Created column "${clean}"`
-    );
-    showToast(`Column "${clean}" added`);
-  };
+    )
+    showToast(`Column "${clean}" added`)
+  }
 
-  const renameColumn = (columnId, title) => {
-    const clean = title.trim();
-    if (!clean) return;
+  function renameColumn(columnId, title) {
+    let clean = title.trim()
+    if (!clean) return
     commitColumns(
       (prev) => prev.map((col) => (col.id === columnId ? { ...col, title: clean } : col)),
       `Renamed column to "${clean}"`
-    );
-  };
+    )
+  }
 
-  const deleteColumn = (columnId) => {
-    const col = columns.find((c) => c.id === columnId);
+  function deleteColumn(columnId) {
+    let col = columns.find((c) => c.id === columnId)
     commitColumns(
       (prev) => prev.filter((c) => c.id !== columnId),
       col ? `Deleted column "${col.title}"` : 'Deleted column'
-    );
-    showToast('Column removed');
-  };
+    )
+    showToast('Column removed')
+  }
 
   return (
     <BoardContext.Provider
@@ -303,11 +309,13 @@ export function BoardProvider({ children }) {
     >
       {children}
     </BoardContext.Provider>
-  );
+  )
 }
 
-export function useBoard() {
-  const ctx = useContext(BoardContext);
-  if (!ctx) throw new Error('useBoard must be used inside BoardProvider');
-  return ctx;
+function useBoard() {
+  let ctx = useContext(BoardContext)
+  if (!ctx) throw new Error('useBoard must be used inside BoardProvider')
+  return ctx
 }
+
+export { BoardProvider, useBoard }

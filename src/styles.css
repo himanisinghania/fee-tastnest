@@ -1082,7 +1082,6 @@ button:disabled {
   display: none;
 }
 
-/* Authentication screens */
 .auth-page {
   min-height: 100vh;
   display: grid;
@@ -1317,7 +1316,6 @@ button:disabled {
   margin: 0;
 }
 
-/* Task modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1650,7 +1648,6 @@ button:disabled {
   }
 }
 
-/* Info, Help, About, and Settings pages */
 .info-page {
   display: flex;
   flex-direction: column;
@@ -1844,7 +1841,6 @@ button:disabled {
   background: #ffffff;
 }
 
-/* Top-right Chrome-style profile dropdown */
 .top-profile-wrap {
   position: relative;
 }
@@ -1987,7 +1983,6 @@ button:disabled {
   text-overflow: ellipsis;
 }
 
-/* Sidebar spaces list (card layout + Add button) */
 .spaces-section {
   display: flex;
   flex-direction: column;

@@ -3,46 +3,37 @@ import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/c
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { v4 as uuidv4 } from 'uuid';
-import './App.css'; 
+import './App.css';
 
-// V7 keys force a totally clean slate so old .json files are deleted from memory
 const BOARDS_DB_KEY = 'aether-v7-boards';
 const SIDEBAR_DB_KEY = 'aether-v7-sidebar';
 
-// ==========================================
-// DRAGGABLE CARD COMPONENT
-// ==========================================
-// ==========================================
-// DRAGGABLE CARD COMPONENT
-// ==========================================
 const SortableCard = ({ task, user, onOpenDetail, colId }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
-  
-  const style = { 
-    transform: CSS.Translate.toString(transform), 
+
+  const style = {
+    transform: CSS.Translate.toString(transform),
     transition,
-    opacity: isDragging ? 0.3 : 1, 
+    opacity: isDragging ? 0.3 : 1,
   };
 
   const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
   const commentCount = Array.isArray(task.comments) ? task.comments.length : 0;
 
   return (
-    /* Removed the drag listeners from the main card container */
+
     <div ref={setNodeRef} style={style} className="card">
-      
-      {/* 1. DRAG ZONE: Only this section triggers the drag */}
+
       <div {...attributes} {...listeners} style={{ cursor: 'grab', paddingBottom: '10px' }}>
         <p className="card-text" style={{ pointerEvents: 'none' }}>{task.content}</p>
       </div>
-      
-      {/* 2. CLICK ZONE: This section is immune to drag events, allowing flawless clicks */}
+
       <div className="card-footer">
-        <div 
-          className="comment-wrapper" 
+        <div
+          className="comment-wrapper"
           style={{ cursor: 'pointer' }}
           onClick={(e) => {
-            e.stopPropagation(); // Stops any background bubbling
+            e.stopPropagation();
             onOpenDetail(task.id, colId);
           }}
         >
@@ -57,9 +48,6 @@ const SortableCard = ({ task, user, onOpenDetail, colId }) => {
   );
 };
 
-// ==========================================
-// DROPPABLE COLUMN COMPONENT
-// ==========================================
 const BoardColumn = ({ column, tasks, onOpenAddModal, onOpenDetail, onEditList, onDeleteList, user }) => {
   const { setNodeRef } = useDroppable({ id: column.id });
 
@@ -79,16 +67,16 @@ const BoardColumn = ({ column, tasks, onOpenAddModal, onOpenDetail, onEditList, 
           <span className="column-count">{tasks.length}</span>
         </div>
       </div>
-      
+
       <div className="card-dropzone">
         <SortableContext items={column.taskIds || []} strategy={verticalListSortingStrategy}>
           {tasks.map(task => (
-            <SortableCard 
-              key={task.id} 
-              task={task} 
-              user={user} 
-              onOpenDetail={onOpenDetail} 
-              colId={column.id} 
+            <SortableCard
+              key={task.id}
+              task={task}
+              user={user}
+              onOpenDetail={onOpenDetail}
+              colId={column.id}
             />
           ))}
         </SortableContext>
@@ -101,31 +89,25 @@ const BoardColumn = ({ column, tasks, onOpenAddModal, onOpenDetail, onEditList, 
   );
 };
 
-// ==========================================
-// MAIN WEBSITE EXPORT
-// ==========================================
 export default function Website({ registeredUser, onLogout }) {
-  const [activeId, setActiveId] = useState(null); 
+  const [activeId, setActiveId] = useState(null);
   const [expandedFolders, setExpandedFolders] = useState({ 'folder-1': true });
-  
+
   const [activeFileId, setActiveFileId] = useState('file-1');
-  const [activeFolderId, setActiveFolderId] = useState('folder-1'); 
-  
-  const [inlineAction, setInlineAction] = useState(null); 
+  const [activeFolderId, setActiveFolderId] = useState('folder-1');
+
+  const [inlineAction, setInlineAction] = useState(null);
   const [inlineValue, setInlineValue] = useState('');
 
-  // Modals for Cards
   const [addModalCol, setAddModalCol] = useState(null);
   const [newCardText, setNewCardText] = useState('');
   const [detailModalTask, setDetailModalTask] = useState(null);
   const [newCommentText, setNewCommentText] = useState('');
   const [descriptionText, setDescriptionText] = useState('');
 
-  // Modals for Lists (Columns)
   const [listModal, setListModal] = useState({ isOpen: false, mode: 'add', colId: null, title: '' });
   const [deleteListModal, setDeleteListModal] = useState({ isOpen: false, colId: null });
 
-  // Load Data
   const [boards, setBoards] = useState(() => {
     try {
       const saved = localStorage.getItem(BOARDS_DB_KEY);
@@ -138,7 +120,7 @@ export default function Website({ registeredUser, onLogout }) {
   const [sidebarStructure, setSidebarStructure] = useState(() => {
     try {
       const saved = localStorage.getItem(SIDEBAR_DB_KEY);
-      // Clean default starter file name
+
       return saved ? JSON.parse(saved) : [{ id: 'folder-1', title: 'PROJECTS', files: [{ id: 'file-1', name: 'New Board' }] }];
     } catch {
       return [{ id: 'folder-1', title: 'PROJECTS', files: [{ id: 'file-1', name: 'New Board' }] }];
@@ -153,14 +135,13 @@ export default function Website({ registeredUser, onLogout }) {
     localStorage.setItem(SIDEBAR_DB_KEY, JSON.stringify(sidebarStructure));
   }, [sidebarStructure]);
 
-  // --- SIDEBAR ACTIONS ---
   const toggleFolder = (folderId) => {
     setExpandedFolders(prev => ({ ...prev, [folderId]: !prev[folderId] }));
-    setActiveFolderId(folderId); 
+    setActiveFolderId(folderId);
   };
 
   const handleDeleteFolder = (e, folderId) => {
-    e.stopPropagation(); 
+    e.stopPropagation();
     setSidebarStructure(prev => prev.filter(f => f.id !== folderId));
   };
 
@@ -172,7 +153,7 @@ export default function Website({ registeredUser, onLogout }) {
       }
       return folder;
     }));
-    if (activeFileId === fileId) setActiveFileId(null); 
+    if (activeFileId === fileId) setActiveFileId(null);
   };
 
   const startAddFolder = () => {
@@ -218,12 +199,11 @@ export default function Website({ registeredUser, onLogout }) {
       }));
       setActiveFileId(newFileId);
     }
-    
+
     setInlineAction(null);
     setInlineValue('');
   };
 
-  // --- LIST (COLUMN) LOGIC ---
   const handleSaveList = () => {
     if (!listModal.title.trim() || !activeFileId) return;
 
@@ -234,16 +214,16 @@ export default function Website({ registeredUser, onLogout }) {
       if (listModal.mode === 'add') {
         const newColId = `col-${uuidv4()}`;
         newBoard.columns[newColId] = { id: newColId, title: listModal.title, taskIds: [] };
-        newBoard.columnOrder.push(newColId); 
+        newBoard.columnOrder.push(newColId);
       } else if (listModal.mode === 'edit') {
         if (newBoard.columns[listModal.colId]) {
           newBoard.columns[listModal.colId].title = listModal.title;
         }
       }
-      
+
       return { ...prev, [activeFileId]: newBoard };
     });
-    
+
     setListModal({ isOpen: false, mode: 'add', colId: null, title: '' });
   };
 
@@ -251,9 +231,9 @@ export default function Website({ registeredUser, onLogout }) {
     setBoards(prev => {
       const currentBoard = prev[activeFileId] || { columnOrder: [], columns: {}, tasks: {} };
       const newBoard = JSON.parse(JSON.stringify(currentBoard));
-      
+
       const colId = deleteListModal.colId;
-      
+
       if (newBoard.columns[colId] && Array.isArray(newBoard.columns[colId].taskIds)) {
         const tasksToRemove = newBoard.columns[colId].taskIds;
         tasksToRemove.forEach(taskId => {
@@ -263,15 +243,14 @@ export default function Website({ registeredUser, onLogout }) {
 
       delete newBoard.columns[colId];
       newBoard.columnOrder = newBoard.columnOrder.filter(id => id !== colId);
-      
+
       return { ...prev, [activeFileId]: newBoard };
     });
     setDeleteListModal({ isOpen: false, colId: null });
   };
 
-  // --- CARD & DRAG LOGIC ---
   const handleDragStart = (event) => setActiveId(event.active.id);
-  
+
   const handleDragEnd = (event) => {
     setActiveId(null);
     const { active, over } = event;
@@ -279,7 +258,7 @@ export default function Website({ registeredUser, onLogout }) {
 
     const sourceId = active.id;
     const destId = over.id;
-    
+
     setBoards(prev => {
       const currentBoard = prev[activeFileId] || { columnOrder: [], columns: {}, tasks: {} };
       const newBoard = JSON.parse(JSON.stringify(currentBoard));
@@ -308,22 +287,22 @@ export default function Website({ registeredUser, onLogout }) {
       } else {
         destTaskIds.push(sourceId);
       }
-      
+
       return { ...prev, [activeFileId]: newBoard };
     });
   };
-  
+
   const handleDragCancel = () => setActiveId(null);
 
   const handleConfirmAddCard = () => {
     if (!newCardText.trim() || !activeFileId) return;
-    
+
     const newId = `t-${uuidv4()}`;
-    
+
     setBoards(prev => {
       const currentBoard = prev[activeFileId] || { columnOrder: [], columns: {}, tasks: {} };
       const newBoard = JSON.parse(JSON.stringify(currentBoard));
-      
+
       if (newBoard.columns[addModalCol]) {
         if (!Array.isArray(newBoard.columns[addModalCol].taskIds)) {
           newBoard.columns[addModalCol].taskIds = [];
@@ -341,7 +320,7 @@ export default function Website({ registeredUser, onLogout }) {
     const currentBoard = boards[activeFileId] || {};
     const task = currentBoard.tasks?.[taskId];
     if (!task) return;
-    
+
     setDetailModalTask(task);
     setDescriptionText(task.description || '');
   };
@@ -350,7 +329,7 @@ export default function Website({ registeredUser, onLogout }) {
     setBoards(prev => {
       const currentBoard = prev[activeFileId] || { columnOrder: [], columns: {}, tasks: {} };
       const newBoard = JSON.parse(JSON.stringify(currentBoard));
-      
+
       if (!newBoard.tasks || !newBoard.tasks[detailModalTask.id]) return prev;
 
       newBoard.tasks[detailModalTask.id].description = descriptionText;
@@ -366,20 +345,18 @@ export default function Website({ registeredUser, onLogout }) {
     setDetailModalTask(null);
   };
 
-  // Safe Rendering Defaults
   const activeBoard = boards[activeFileId] || { columnOrder: [], columns: {}, tasks: {} };
   const columnOrder = Array.isArray(activeBoard.columnOrder) ? activeBoard.columnOrder : [];
-  const activeTask = activeId && activeBoard.tasks ? activeBoard.tasks[activeId] : null; 
+  const activeTask = activeId && activeBoard.tasks ? activeBoard.tasks[activeId] : null;
 
   return (
     <div className="app-container">
-      {/* VS CODE SIDEBAR */}
+
       <div className="sidebar vscode-sidebar">
         <div className="sidebar-header">
           <h3 className="sidebar-header-title">EXPLORER</h3>
           <div className="sidebar-actions">
-            
-            {/* THE GLOBAL NEW FILE BUTTON */}
+
             <svg onClick={startAddFile} title="New File" className="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
@@ -387,13 +364,12 @@ export default function Website({ registeredUser, onLogout }) {
               <line x1="9" y1="15" x2="15" y2="15"></line>
             </svg>
 
-            {/* THE GLOBAL NEW FOLDER BUTTON */}
             <svg onClick={startAddFolder} title="New Folder" className="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
               <line x1="12" y1="11" x2="12" y2="17"></line>
               <line x1="9" y1="14" x2="15" y2="14"></line>
             </svg>
-            
+
           </div>
         </div>
 
@@ -405,19 +381,17 @@ export default function Website({ registeredUser, onLogout }) {
                   <span className="chevron">{expandedFolders[folder.id] ? 'v' : '>'}</span>
                   <span className="folder-name">{folder.title}</span>
                 </div>
-                
-                {/* HOVER ACTIONS FOR THIS SPECIFIC FOLDER */}
+
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  
-                  {/* ADD FILE ICON (Directly targets this folder) */}
-                  <svg 
+
+                  <svg
                     onClick={(e) => {
                       e.stopPropagation();
                       setExpandedFolders(prev => ({ ...prev, [folder.id]: true }));
                       setInlineAction({ type: 'file', targetFolderId: folder.id });
                       setInlineValue('');
                     }}
-                    className="delete-icon" 
+                    className="delete-icon"
                     title="New File Here"
                     viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                   >
@@ -427,19 +401,18 @@ export default function Website({ registeredUser, onLogout }) {
                     <line x1="9" y1="15" x2="15" y2="15"></line>
                   </svg>
 
-                  {/* DELETE FOLDER ICON */}
                   <svg onClick={(e) => handleDeleteFolder(e, folder.id)} className="delete-icon" title="Delete Folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="3 6 5 6 21 6"></polyline>
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                   </svg>
                 </div>
               </div>
-              
+
               {expandedFolders[folder.id] && (
                 <div className="folder-contents">
                   {folder.files.map(file => (
-                    <div 
-                      key={file.id} 
+                    <div
+                      key={file.id}
                       className={`file-item ${activeFileId === file.id ? 'active' : ''}`}
                       onClick={() => { setActiveFileId(file.id); setActiveFolderId(folder.id); }}
                     >
@@ -452,11 +425,11 @@ export default function Website({ registeredUser, onLogout }) {
                       </svg>
                     </div>
                   ))}
-                  
+
                   {inlineAction?.type === 'file' && inlineAction.targetFolderId === folder.id && (
                     <div className="file-item">
                       <span className="file-icon">{"{ }"}</span>
-                      <input 
+                      <input
                         autoFocus
                         className="inline-input"
                         value={inlineValue}
@@ -477,7 +450,7 @@ export default function Website({ registeredUser, onLogout }) {
           {inlineAction?.type === 'folder' && (
              <div className="folder-header">
                 <span className="chevron">{'>'}</span>
-                <input 
+                <input
                   autoFocus
                   className="inline-input folder-inline-input"
                   value={inlineValue}
@@ -493,7 +466,6 @@ export default function Website({ registeredUser, onLogout }) {
         </div>
       </div>
 
-      {/* WORKSPACE */}
       <div className="workspace">
         <div className="header">
           <div className="header-path">
@@ -509,30 +481,28 @@ export default function Website({ registeredUser, onLogout }) {
         <div className="board-canvas">
           {activeFileId ? (
             <DndContext collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onDragCancel={handleDragCancel}>
-              
-              {/* RENDER COLUMNS DYNAMICALLY */}
+
               {columnOrder.map(colId => {
                 const column = activeBoard.columns?.[colId];
                 if (!column) return null;
-                
+
                 const safeTaskIds = Array.isArray(column.taskIds) ? column.taskIds : [];
                 const tasks = safeTaskIds.map(taskId => activeBoard.tasks?.[taskId]).filter(Boolean);
 
                 return (
-                  <BoardColumn 
-                    key={column.id} 
-                    column={column} 
-                    tasks={tasks} 
-                    onOpenAddModal={(colId) => setAddModalCol(colId)} 
+                  <BoardColumn
+                    key={column.id}
+                    column={column}
+                    tasks={tasks}
+                    onOpenAddModal={(colId) => setAddModalCol(colId)}
                     onOpenDetail={handleOpenDetail}
                     onEditList={(id, title) => setListModal({ isOpen: true, mode: 'edit', colId: id, title })}
                     onDeleteList={(id) => setDeleteListModal({ isOpen: true, colId: id })}
-                    user={registeredUser} 
+                    user={registeredUser}
                   />
                 );
               })}
 
-              {/* ADD NEW LIST BUTTON */}
               <div className="add-list-zone" onClick={() => setListModal({ isOpen: true, mode: 'add', colId: null, title: '' })}>
                 <div className="dashed-box">
                   <span className="plus-icon">+</span> Add a list
@@ -562,16 +532,15 @@ export default function Website({ registeredUser, onLogout }) {
         </div>
       </div>
 
-      {/* --- ADD/EDIT LIST MODAL --- */}
       {listModal.isOpen && (
         <div className="modal-overlay" onClick={() => setListModal({ isOpen: false, mode: 'add', colId: null, title: '' })}>
           <div className="modal-box small-modal" onClick={e => e.stopPropagation()}>
             <h3>{listModal.mode === 'add' ? 'Add New List' : 'Edit List Name'}</h3>
-            <input 
+            <input
               autoFocus
-              type="text" 
-              placeholder="Enter list title..." 
-              value={listModal.title} 
+              type="text"
+              placeholder="Enter list title..."
+              value={listModal.title}
               onChange={e => setListModal({ ...listModal, title: e.target.value })}
               onKeyDown={e => e.key === 'Enter' && handleSaveList()}
             />
@@ -583,7 +552,6 @@ export default function Website({ registeredUser, onLogout }) {
         </div>
       )}
 
-      {/* --- DELETE LIST CONFIRMATION MODAL --- */}
       {deleteListModal.isOpen && (
         <div className="modal-overlay" onClick={() => setDeleteListModal({ isOpen: false, colId: null })}>
           <div className="modal-box small-modal" onClick={e => e.stopPropagation()}>
@@ -597,16 +565,15 @@ export default function Website({ registeredUser, onLogout }) {
         </div>
       )}
 
-      {/* --- SMALL MODAL: ADD CARD --- */}
       {addModalCol && (
         <div className="modal-overlay" onClick={() => setAddModalCol(null)}>
           <div className="modal-box small-modal" onClick={e => e.stopPropagation()}>
             <h3>Add New Card</h3>
-            <input 
+            <input
               autoFocus
-              type="text" 
-              placeholder="Enter card headline..." 
-              value={newCardText} 
+              type="text"
+              placeholder="Enter card headline..."
+              value={newCardText}
               onChange={e => setNewCardText(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleConfirmAddCard()}
             />
@@ -618,7 +585,6 @@ export default function Website({ registeredUser, onLogout }) {
         </div>
       )}
 
-      {/* --- LARGE MODAL: CARD DETAILS --- */}
       {detailModalTask && (
         <div className="modal-overlay" onClick={() => setDetailModalTask(null)}>
           <div className="modal-box large-modal" onClick={e => e.stopPropagation()}>
@@ -626,10 +592,10 @@ export default function Website({ registeredUser, onLogout }) {
               <h3>Card Detail: {detailModalTask.content}</h3>
               <button className="close-btn" onClick={() => setDetailModalTask(null)}>✕</button>
             </div>
-            
+
             <div className="modal-body">
               <label>Description</label>
-              <textarea 
+              <textarea
                 placeholder="Add a more detailed description..."
                 value={descriptionText}
                 onChange={e => setDescriptionText(e.target.value)}
@@ -649,12 +615,12 @@ export default function Website({ registeredUser, onLogout }) {
                     ))
                   )}
                 </div>
-                
+
                 <div className="add-comment-box">
                   <div className="card-avatar small-avatar">{registeredUser?.name ? registeredUser.name.charAt(0).toUpperCase() : 'U'}</div>
-                  <input 
-                    type="text" 
-                    placeholder="Write a comment..." 
+                  <input
+                    type="text"
+                    placeholder="Write a comment..."
                     value={newCommentText}
                     onChange={e => setNewCommentText(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleSaveDetail()}

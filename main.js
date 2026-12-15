@@ -19,7 +19,6 @@ function renderApp() {
     return;
   }
 
-  // Render Main Website View
   appEl.innerHTML = `
     <div class="app-container">
       ${renderSidebar(state)}
@@ -30,20 +29,16 @@ function renderApp() {
     </div>
   `;
 
-  // Attach DOM Event Handlers
   attachSidebarEvents(appEl);
   attachHeaderEvents(appEl);
   attachBoardEvents(appEl);
 
-  // Render Modals
   modalRootEl.innerHTML = renderModals(state);
   attachModalEvents(modalRootEl);
 }
 
-// Initial render
 renderApp();
 
-// Subscribe state changes to re-render UI
 store.subscribe(() => {
   renderApp();
 });

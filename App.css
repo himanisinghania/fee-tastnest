@@ -23,9 +23,6 @@ body {
   background-color: #f1f5f9;
 }
 
-/* =========================================
-   WORKSPACE & SIDEBAR
-========================================== */
 .app-container {
   display: flex;
   height: 100vh;
@@ -173,9 +170,6 @@ body {
   text-transform: uppercase;
 }
 
-/* =========================================
-   MAIN BOARD
-========================================== */
 .workspace {
   flex: 1;
   display: flex;
@@ -252,9 +246,6 @@ body {
   justify-content: flex-start;
 }
 
-/* =========================================
-   DASHED ADD LIST BUTTON
-========================================== */
 .add-list-zone {
   width: 280px;
   min-width: 280px;
@@ -287,9 +278,6 @@ body {
   margin-right: 8px;
 }
 
-/* =========================================
-   COLUMNS
-========================================== */
 .column {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -444,9 +432,6 @@ body {
   z-index: 9999;
 }
 
-/* =========================================
-   CUSTOM MODALS
-========================================== */
 .modal-overlay {
   position: fixed;
   top: 0;
