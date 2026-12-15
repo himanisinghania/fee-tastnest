@@ -1,193 +1,115 @@
-# 📝 BOARDLY PROJECT — Super Detailed Codebase & Course Notes
+# TaskNest — Project Notes & Syllabus Mapping
 
-> **Project Name**: Boardly — Plan • Organize • Achieve  
-> **Architecture**: 100% Pure Vanilla JavaScript (ES6+ Modules), HTML5 & CSS3 — **Zero Framework Dependencies**  
-> **Course Syllabus Mapping**: Fits **Lectures 1–18** (HTML5, CSS3, ES6+, DOM Manipulation, LocalStorage, Event Handling & Interactive Mini Project)  
-> **Design Theme**: Custom Boardly Logo Palette (Deep Navy `#0f172a`, Electric Blue `#2563eb`, Vibrant Purple `#9333ea`, Gold `#f59e0b`, Mint Green `#10b981`)
+> **Course**: Front End Engineering-II (`25CSE0203`) — Chitkara University (3rd Semester / 2025 Batch)  
+> **Project**: TaskNest — Kanban Task Management Workspace  
+> **Tech Stack**: React 18, React Router v6, JavaScript (ES6+), HTML5, CSS3, Vite, LocalStorage, Vercel
 
 ---
 
-## 🎯 Syllabus Alignment Matrix (Lectures 1–18 Verification)
+## 1. Syllabus Alignment Matrix (`25CSE0203` Lectures 1–90)
 
-| Syllabus Block | Official Syllabus Topics | How It Is Implemented in This Codebase |
+| Lecture Block | Syllabus Topics | How Implemented in TaskNest |
 | :--- | :--- | :--- |
-| **Lectures 1–6** | • HTML5 structure & semantic tags<br>• CSS3 fundamentals, Box Model, Flexbox, Grid<br>• Responsive design & mobile-first layouts | **`index.html` & `src/style.css`**:<br>• Semantic markup using `<header>`, `<aside>`, `<main>`, `<section>`, `<article>`, `<form>`, `<input>`, `<button>`, `<svg>`.<br>• Layouts built with CSS Flexbox (`display: flex`), CSS Grid, CSS Variables (`:root`), and Glassmorphic overlays. |
-| **Lectures 7–12** | • JavaScript basics: variables, functions, arrays, objects, loops<br>• Dev tools & VS Code setup<br>• Mini project foundation | **`src/data.js` & `src/state.js`**:<br>• Variables (`const`/`let`), Arrow functions, Array methods (`.map()`, `.filter()`, `.find()`, `.includes()`, `.splice()`), and Object state structures. |
-| **Lectures 13–18** | • **ES6+ Features**: `let`/`const`, arrow functions, destructuring, spread/rest<br>• **Modules**: `import`/`export`<br>• **DOM Manipulation & Event Handling**<br>• **Browser Storage, JSON, and Forms**<br>• **Mini Project**: Interactive App / Kanban Board | **`src/main.js`, `src/state.js`, `src/components/*.js`**:<br>• ES6 Modules (`import`/`export`).<br>• Native DOM manipulation (`querySelector`, `innerHTML`, `createElement`, `classList`).<br>• Event Delegation & Event Handling (`addEventListener`, `e.target.closest('[data-action]')`).<br>• Browser HTML5 Drag and Drop (`dragstart`, `dragover`, `drop`).<br>• Browser Storage (`localStorage.setItem`, `localStorage.getItem`) & JSON (`JSON.stringify`, `JSON.parse`).<br>• Form handling & validation (`<form>`, `e.preventDefault()`). |
+| **Lectures 1–6** | HTML5 structure, semantic tags, accessibility basics, CSS3 Box Model, Flexbox, CSS Grid, responsive media queries | Semantic tags (`<header>`, `<aside>`, `<main>`, `<nav>`, `<section>`, `<article>`, `<footer>`, `<form>`), ARIA attributes (`aria-label`, `aria-expanded`, `aria-hidden`, `role`), CSS variables in `:root`, Flexbox/Grid layouts, and `@media` breakpoints (`1050px`, `760px`, `390px`) in `src/styles.css`. |
+| **Lectures 7–12** | JS basics (variables, functions, arrays, objects, loops), DevTools, Git/GitHub | Variables (`let`/`const`), array methods (`.map()`, `.filter()`, `.find()`, `.reduce()`, `.splice()`), object state updates, and GitHub repository workflow. |
+| **Lectures 13–18** | ES6+ features, Modules (`import`/`export`), DOM events, Browser Storage, JSON, Forms | ES6 arrow functions, destructuring, spread operator (`...`), template literals, ES modules, HTML5 Drag & Drop events, `localStorage` persistence with `JSON.stringify` / `JSON.parse`. |
+| **Lectures 19–24** | Controlled components, event handling, React project setup with Vite | Controlled inputs (`value` + `onChange`) in Login, Register, Task Modal, and Settings; Vite setup (`package.json`, `vite.config.js`, `index.html`). |
+| **Lectures 25–30** | JSX, components, props, state, rendering lists, conditional rendering | Functional components (`Login`, `Register`, `BoardPage`, `WorkspaceExplorer`, `BrandLogo`, `HelpPage`, `AboutPage`, `SettingsPage`), `.map()` list rendering with `key`, and `&&` / ternary conditional UI. |
+| **Lectures 31–36** | Hooks (`useState`, `useEffect`, `useRef`, `useMemo`, `useContext`), reusable UI, custom hooks | `useState`, `useEffect`, `useRef` (outside-click close), `useMemo` (board stats & filtered columns), `useContext` + custom `useBoard()` hook in `src/context/BoardContext.jsx`. |
+| **Lectures 37–42** | React Router basics, protected routes, fallback (`*`) routes | `<BrowserRouter>`, `<Routes>`, `<Route>`, `<Navigate>`, `<Link>`, `useNavigate()`, `ProtectedRoute` wrapper, and `<Route path='*'>` fallback in `src/App.jsx`. |
+| **Lectures 43–48** | Navigation layout, multi-page SPA design | Topbar tab navigation (`Workspace`, `Help Me`, `About Us`, `Settings`), collapsible mobile sidebar, and auth routes (`/login`, `/register`, `/board`). |
+| **Lectures 49–54** | Context API, global vs local state architecture | `BoardContext` & `BoardProvider` managing multi-workspace state (`spaces`, `boards`, `activeSpaceId`, `activity`, `toast`) globally, paired with local component state for modals/inputs. |
+| **Lectures 55–60** | Form handling & validation strategies | Login & Register validation (required fields, trimmed email, password length >= 6, confirm-password match, error banner `.form-error`) and Task modal form submission. |
+| **Lectures 61–66** | UI patterns: modals, tabs, dropdowns, toast notifications, search & filter | Task Create/Details modal (`.task-modal`), topbar tabs, column options & top-right profile dropdowns, auto-clearing toast (`.toast-message`), Activity slide-over drawer, and `filterCards()` search + label filter. |
+| **Lectures 79–90** | Build & deployment workflow, production config, Vercel deployment | `npm run build` (`vite build` -> `dist/`), `vercel.json` SPA rewrite configuration, and production deployment on Vercel. |
 
 ---
 
-## 📁 Project Architecture & File Hierarchy
+## 2. Project Folder Structure
 
-```
-project/
-├── index.html                  # Core HTML structure & modal container
-├── public/
-│   └── logo.png                # Boardly logo branding asset
-├── src/
-│   ├── main.js                 # Entry point & application state subscription orchestrator
-│   ├── state.js                # Centralized state management & LocalStorage persistence
-│   ├── data.js                 # Default initial explorer tree & sample Kanban data
-│   ├── style.css               # Complete responsive CSS design system
-│   └── components/
-│       ├── Header.js           # Navigation bar renderer (Breadcrumb, Log In / Sign Up / Log Out)
-│       ├── Sidebar.js          # Explorer tree renderer (Folders, Files, Add/Delete actions)
-│       ├── Board.js            # Kanban board renderer & Native HTML5 Drag & Drop
-│       ├── Modals.js           # Modal popups renderer (List, Card, Details, Comments)
-│       └── Auth.js             # Sign In & Registration screens renderer
-└── NOTES.md                    # Super detailed educational reference guide
-```
-
----
-
-## 🏷️ HTML5 Semantic Elements & Attributes Breakdown
-
-### 1. HTML5 Semantic Tags
-| Element Tag | Purpose & Description | Applied In |
-| :--- | :--- | :--- |
-| `<header>` | Represents top navigational header bar containing brand logo, breadcrumb, and user profile buttons. | `Header.js` |
-| `<aside>` | Represents sidebar explorer containing directory folders and files tree view. | `Sidebar.js` |
-| `<main>` | Represents the central workspace canvas hosting the Kanban board columns. | `Board.js` |
-| `<section>` | Represents an individual Kanban column (e.g., Backlog, To Do, Doing, Done). | `Board.js` |
-| `<article>` | Represents a standalone Kanban task card within a column. | `Board.js` |
-| `<form>` | Wraps input fields for user sign in and account registration. | `Auth.js` |
-| `<input>` | Captures user inputs (email, password, text titles, comments). | `Auth.js`, `Modals.js`, `Sidebar.js` |
-| `<button>` | Interactive click buttons for actions (submit, cancel, delete, login). | All Components |
-| `<svg>` | Scalable Vector Graphics for crisp vector icons (plus icon, file icon, comment bubble, trash bin). | `Sidebar.js`, `Board.js` |
-
----
-
-### 2. Essential HTML Attributes & Their Work
-
-| Attribute | Work & Functionality | Code Example |
-| :--- | :--- | :--- |
-| `draggable="true"` | Enables native browser HTML5 drag-and-drop capability on card elements. | `<article class="card" draggable="true">` |
-| `data-*` (Custom Attributes) | Stores custom data attributes (e.g., `data-task-id`, `data-col-id`, `data-action`) on DOM nodes for event delegation. | `<div data-action="select-file" data-file-id="file-1">` |
-| `id` | Unique identifier for targeting specific elements in DOM queries or event binding. | `<button id="btn-logout">` |
-| `class` | Applies CSS class rules for styling and visual feedback states (e.g., `.active`, `.dragging`, `.drag-over`). | `<div class="card dragging">` |
-| `type` | Specifies element input type (`text`, `email`, `password`, `submit`, `button`). | `<input type="password">` |
-| `placeholder` | Short hint text rendered inside inputs before user enters a value. | `<input placeholder="alex@example.com">` |
-| `autoFocus` | Automatically focuses cursor inside input field upon element rendering. | `<input autoFocus class="inline-input" />` |
-| `rows` | Specifies height in text lines for `<textarea>` elements. | `<textarea rows="3"></textarea>` |
-| `viewBox` | Defines internal coordinate system space for scalable `<svg>` graphics. | `<svg viewBox="0 0 24 24">` |
-
----
-
-## ⚙️ JavaScript Functions & Methods Deep-Dive
-
-### 1. State Store Engine (`src/state.js`)
-
-#### `loadInitialState()`
-* **Work**: Reads `localStorage` for stored keys (`boardly-v7-sidebar`, `boardly-v7-boards`, `boardly-v7-user`). If no local data exists, falls back to `initialSidebarStructure` and `initialBoardsData` from `src/data.js`.
-* **Returns**: Initial state object `{ view, isLoggedIn, registeredUser, sidebarStructure, activeFileId, boards, activeModal }`.
-
-#### `StateStore.setState(updater)`
-* **Work**: Central state mutation function. Accepts an updated partial state object or updater function, merges it into `this.state`, executes `this.saveToStorage()`, and notifies all active UI subscribers to re-render.
-
-#### `StateStore.saveToStorage()`
-* **Work**: Serializes state objects into JSON strings using `JSON.stringify()` and saves them into browser `localStorage`.
-
----
-
-### 2. Kanban Board & HTML5 Drag and Drop (`src/components/Board.js`)
-
-#### `renderBoard(state)`
-* **Work**: Generates HTML markup for the active file's columns, task cards, card count badges, comment badges, and "Add a list" zone.
-
-#### `attachBoardEvents(container)` — Event Delegation & Drag/Drop
-1. **Click Delegation**:
-   ```javascript
-   canvas.addEventListener('click', (e) => {
-     const actionBtn = e.target.closest('[data-action]');
-     // Triggers add-card, edit-list, or delete-list modals
-   });
-   ```
-2. **Native HTML5 Drag and Drop Sequence**:
-   - **`dragstart`**: Fired when user picks up a card. Attaches task ID to event data transfer:
-     ```javascript
-     e.dataTransfer.setData('text/plain', draggedTaskId);
-     cardEl.classList.add('dragging');
-     ```
-   - **`dragover`**: Fired continuously as card hovers over columns. Calls `e.preventDefault()` to permit dropping, and adds `.drag-over` highlight class.
-   - **`dragleave`**: Removes `.drag-over` highlight class when leaving a target column.
-   - **`drop`**: Fired when card is dropped into a target column. Reads `draggedTaskId`, calculates vertical drop index among existing cards, and calls `store.moveTask(taskId, targetColId, dropIndex)`.
-
----
-
-### 3. Explorer Sidebar (`src/components/Sidebar.js`)
-
-#### `renderSidebar(state)`
-* **Work**: Dynamically maps through `sidebarStructure` folders and files to render expandable tree folders, file items, inline inputs for new files/folders, and action icons.
-
-#### `attachSidebarEvents(container)`
-* **Work**: Listens for click events on folder header chevrons to expand/collapse folders, file items to switch active board workspace, and plus icons to trigger inline file/folder inputs. Handles `Enter` key or `blur` events to save new file/folder names.
-
----
-
-### 4. Modal Dialogs (`src/components/Modals.js`)
-
-#### `renderModals(state)`
-* **Work**: Renders modal overlays dynamically based on `state.activeModal.type`:
-  - `'addList'`: Input field to create new column.
-  - `'editList'`: Input field to rename column title.
-  - `'deleteList'`: Confirmation warning dialog before deleting column.
-  - `'addCard'`: Textarea field for creating new card.
-  - `'cardDetail'`: Detailed modal to edit card description and view/add comments.
-
----
-
-### 5. Authentication (`src/components/Auth.js`)
-
-#### `attachAuthEvents(container)`
-* **Work**: Handles user authentication:
-  - **Login Submit**: Validates input email and password against `state.registeredUser`. On success, sets `isLoggedIn: true` and switches view to `'website'`.
-  - **Register Submit**: Checks password match confirmation, creates `newUser` object, saves to state & LocalStorage, and automatically signs in the user.
-  - **Back to Website**: Navigates user back to website view (`store.setState({ view: 'website' })`).
-
----
-
-### 6. App Lifecycle & Subscription (`src/main.js`)
-
-```javascript
-function renderApp() {
-  const state = store.getState();
-  // 1. Render Auth screen or Main Website structure
-  // 2. Attach DOM Event Listeners
-  // 3. Render and attach Modal Overlays
-}
-
-// Subscribe state store changes to trigger automatic UI re-renders
-store.subscribe(() => {
-  renderApp();
-});
+```text
+fee-tastnest/
+├── index.html                        # Root HTML entry loading /src/main.jsx and Google Fonts (Inter)
+├── package.json                      # Dependencies (react, react-dom, react-router-dom, lucide-react) & scripts
+├── vite.config.js                    # Vite + @vitejs/plugin-react configuration
+├── vercel.json                       # Vercel Vite build config and SPA rewrite rule
+└── src/
+    ├── main.jsx                      # React 18 createRoot() mount wrapped in BoardProvider
+    ├── App.jsx                       # BrowserRouter, ProtectedRoute, and route definitions
+    ├── data.js                       # Starter columns, sample tasks, makeId(), createEmptyBoard()
+    ├── boardUtils.js                 # Pure helpers: calculateProgress() and filterCards()
+    ├── styles.css                    # Complete yellow-and-grey responsive stylesheet
+    ├── context/
+    │   └── BoardContext.jsx          # Global workspace, board, task, column, and activity state
+    ├── components/
+    │   ├── BrandLogo.jsx             # Custom SVG TaskNest logo component
+    │   ├── WorkspaceExplorer.jsx     # Sidebar Active Space cards + Add/Delete workspace UI
+    │   └── WorkspacePages.jsx        # HelpPage, AboutPage, and SettingsPage views
+    └── pages/
+        ├── Login.jsx                 # Sign-in page with localStorage account verification
+        ├── Register.jsx              # Account registration page with validation
+        └── BoardPage.jsx             # Main Kanban board, drag-and-drop, modals, and profile menu
 ```
 
 ---
 
-## 🎨 CSS3 Design System & Theme Tokens (`src/style.css`)
+## 3. HTML5 Tags & Attributes Used
 
-```css
-:root {
-  --color-navy: #0f172a;       /* Brand dark header & binder text */
-  --color-slate-dark: #1e293b;  /* Sidebar dark background */
-  --color-blue: #2563eb;        /* Primary action buttons & active file */
-  --color-purple: #9333ea;      /* Gradient accents & secondary highlights */
-  --color-gold: #f59e0b;        /* Sparkle accents & add list highlights */
-  --color-mint: #10b981;        /* Success avatar & completed badge */
-}
-```
+### Semantic HTML5 Elements
+- `<header>`: Top navigation bar (`.topbar`) with page tabs, date, activity bell, and profile avatar.
+- `<aside>`: Left sidebar (`.sidebar`) for navigation and workspaces, plus the slide-over Activity drawer (`.activity-drawer`).
+- `<main>`: Main workspace content area (`.page-content`).
+- `<nav>`: Primary topbar navigation (`.topbar-nav`).
+- `<section>`: Board summary strip, toolbar, columns container, auth split panels, and info pages.
+- `<article>`: Individual Kanban task cards (`.task-card`) and Help/About info cards.
+- `<footer>`: Board footer hint bar (`.board-footer`).
+- `<form>`, `<label>`, `<input>`, `<textarea>`, `<select>`, `<button>`, `<svg>`: Interactive forms, controls, and custom vector logo.
+
+### Key HTML Attributes
+- `draggable`: Enables native HTML5 drag-and-drop on `.task-card` elements.
+- `type`: Specifies input/button behavior (`text`, `email`, `password`, `date`, `submit`, `button`).
+- `required`, `placeholder`, `autoFocus`, `disabled`, `rows`: Native form UX and validation attributes.
+- `aria-label`, `aria-expanded`, `aria-hidden`, `role`: Accessibility attributes for screen readers and interactive menus.
+- `viewBox`, `width`, `height`, `fill`, `rx`: SVG coordinate and shape attributes in `BrandLogo.jsx`.
 
 ---
 
-## 🎓 Exam & Assessment Summary (Lectures 13–18 Focus)
+## 4. CSS3 Features & Design Tokens (`src/styles.css`)
 
-1. **Why Vanilla JS over React?**
-   - Direct control over DOM tree via `querySelector`, `createElement`, and `innerHTML`.
-   - Zero framework build dependency or extra bundle weight.
-   - Deep understanding of browser event loop, event bubbles, and event delegation.
+- **CSS Custom Properties (`:root`)**:
+  - Greys: `--grey-950` (`#18181b`), `--grey-900` (`#27272a`), `--grey-800` (`#3f3f46`), `--grey-600` (`#71717a`), `--grey-300` (`#d4d4d8`), `--grey-200` (`#e4e4e7`), `--grey-100` (`#f4f4f5`)
+  - Yellows: `--yellow-600` (`#ca8a04`), `--yellow-500` (`#eab308`), `--yellow-400` (`#facc15`), `--yellow-200` (`#fef08a`), `--yellow-100` (`#fef9c3`), `--yellow-50` (`#fefce8`)
+- **Layouts**:
+  - **Flexbox**: Sidebar, topbar, summary strip, board columns, card headers/footers, and inline forms.
+  - **CSS Grid**: Split authentication layout (`.auth-page`), two-column modal fields (`.two-fields`), and Help/About/Settings grids (`.info-grid`).
+- **Responsive Breakpoints**: `@media (max-width: 1050px)`, `@media (max-width: 760px)` (mobile slide-out sidebar + backdrop), and `@media (max-width: 390px)`.
 
-2. **How does LocalStorage Persistence Work?**
-   - `localStorage` stores key-value pairs as strings. `JSON.stringify()` converts JavaScript objects to strings before saving, and `JSON.parse()` restores them back to native objects upon app initialization.
+---
 
-3. **How does Event Delegation Improve Performance?**
-   - Instead of attaching individual click listeners to hundreds of cards or file items, a single event listener is attached to the parent container (`.sidebar-scroll` or `#board-canvas`), using `e.target.closest('[data-action]')` to catch clicks efficiently.
+## 5. React Hooks, Router & State Details
+
+- **`useState`**: Manages local UI state (form fields, active tab, search/filter inputs, modal state, drag state, dropdowns).
+- **`useEffect`**:
+  - Syncs `tasknest-workspaces` and `tasknest-activity` to `localStorage`.
+  - Auto-clears toast notifications with `setTimeout` + cleanup.
+  - Listens for `mousedown` outside the top-right profile menu (`profileWrapRef`) and `storage` events in `App.jsx`.
+- **`useRef`**: `profileWrapRef` detects outside clicks to close the top-right profile dropdown.
+- **`useMemo`**: Computes board summary statistics (`total`, `inProgress`, `completed`, `progress`), filtered columns (`visibleColumns`), formatted date, and saved other accounts list.
+- **`createContext` & `useContext` (`useBoard`)**: Shares workspaces, boards, active space, columns, activity log, and CRUD/drag-drop actions across components without prop drilling.
+- **React Router (`react-router-dom`)**:
+  - `/login` -> `Login`
+  - `/register` -> `Register`
+  - `/board` -> `ProtectedRoute` -> `BoardPage`
+  - `/` and `*` -> `<Navigate>` redirects based on auth state.
+
+---
+
+## 6. LocalStorage Keys
+
+| Key | Purpose |
+| :--- | :--- |
+| `tasknest-user` | Currently signed-in user (`{ name, email }`) |
+| `tasknest-accounts` | Registered user accounts (`[{ name, email, password }]`) |
+| `tasknest-workspaces` | All workspace spaces, `activeSpaceId`, and per-space Kanban `boards` |
+| `tasknest-activity` | Recent board activity entries (`[{ id, text, time }]`) |
+| `tasknest-settings` | Workspace appearance preference (`{ surface: 'grey' \| 'warm' \| 'white' }`) |
